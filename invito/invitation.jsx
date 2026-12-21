@@ -81,7 +81,62 @@ function Directions() {
   )
 }
 
+function GuestCounter({ label, count, minimum, onChange }) {
+  return (
+    <div className="counter" role="group" aria-label={label}>
+      <span>{label}</span>
+      <button type="button" aria-label={`Riduci il numero di ${label.toLowerCase()}`}
+        disabled={count <= minimum} onClick={() => onChange(count - 1)}>−</button>
+      <strong>{count}</strong>
+      <button type="button" aria-label={`Aumenta il numero di ${label.toLowerCase()}`}
+        onClick={() => onChange(count + 1)}>+</button>
+    </div>
+  )
+}
+
+function GroupDetails({ onEdit }) {
+  const [adults, setAdults] = useState(1)
+  const [children, setChildren] = useState(0)
+  const [hasDietaryNeeds, setHasDietaryNeeds] = useState(false)
+  const total = adults + children
+
+  return (
+    <>
+      <fieldset>
+        <legend>In quanti sarete?</legend>
+        <p className="hint">Includi anche te nel conteggio.</p>
+        <div className="counters">
+          <GuestCounter label="Adulti" minimum={1} count={adults}
+            onChange={value => { setAdults(value); onEdit() }} />
+          <GuestCounter label="Bambini" minimum={0} count={children}
+            onChange={value => { setChildren(value); onEdit() }} />
+        </div>
+        <p className="total" role="status">Totale: {total} {total === 1 ? 'persona' : 'persone'}</p>
+      </fieldset>
+      <fieldset>
+        <legend>Ci sono allergie, intolleranze o esigenze alimentari?</legend>
+        <div className="choices">
+          <label><input type="radio" name="diet" value="no" required onChange={() => setHasDietaryNeeds(false)} /> No</label>
+          <label><input type="radio" name="diet" value="yes" onChange={() => setHasDietaryNeeds(true)} /> Sì</label>
+        </div>
+        {hasDietaryNeeds && (
+          <div className="note-field">
+            <label htmlFor="diet-details">Quali e per chi?</label>
+            <p className="hint" id="diet-hint">Indica in un unico messaggio il nome di ciascuna persona e gli alimenti da evitare.</p>
+            <textarea id="diet-details" rows={3} required aria-describedby="diet-hint"
+              onInput={event => {
+                const field = event.currentTarget
+                field.setCustomValidity(field.value.trim() ? '' : 'Indica le esigenze alimentari del gruppo.')
+              }} />
+          </div>
+        )}
+      </fieldset>
+    </>
+  )
+}
+
 function ResponsePreview() {
+  const [attending, setAttending] = useState(false)
   const [checked, setChecked] = useState(false)
 
   function checkResponse(event) {
@@ -99,10 +154,15 @@ function ResponsePreview() {
         <fieldset>
           <legend>Parteciperai?</legend>
           <div className="choices">
-            <label><input type="radio" name="attending" value="yes" required /> Sì, ci sarò</label>
-            <label><input type="radio" name="attending" value="no" /> Non potrò esserci</label>
+            <label><input type="radio" name="attending" value="yes" required onChange={() => setAttending(true)} /> Sì, ci sarò</label>
+            <label><input type="radio" name="attending" value="no" onChange={() => setAttending(false)} /> Non potrò esserci</label>
           </div>
         </fieldset>
+        {attending && <GroupDetails onEdit={() => setChecked(false)} />}
+        <div className="note-field">
+          <label htmlFor="message">Un messaggio per gli sposi (facoltativo)</label>
+          <textarea id="message" rows={3} />
+        </div>
         <button className="button" type="submit">Verifica la risposta</button>
         <p id="preview-note" role="status">{checked
           ? 'Campi compilati. Nessuna risposta è stata inviata o salvata.'

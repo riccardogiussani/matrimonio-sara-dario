@@ -141,6 +141,38 @@ fieldset { border: 0; margin-top: 38px; min-width: 0; }
 .choices { display: flex; flex-wrap: wrap; column-gap: clamp(20px, 7vw, 104px); margin-top: 12px; }
 .choices label { display: flex; gap: 9px; align-items: center; min-height: 44px; cursor: pointer; }
 .choices input { width: 18px; height: 18px; margin: 0; }
+.hint, .total { font: italic 1.25rem/1.35 var(--italic); margin-top: 6px; }
+.total { text-align: center; margin-top: 16px; }
+.counters { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 20px 10px; margin-top: 22px; }
+.counter { display: grid; grid-template-columns: 44px minmax(36px, auto) 44px; align-items: center; text-align: center; }
+.counter span { grid-column: 1 / -1; margin-bottom: 8px; }
+.counter strong { font-weight: 400; padding-inline: 5px; }
+.counter button {
+  height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  font: inherit;
+  font-size: 1.5rem;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+.counter button:enabled:hover { background: var(--ink); color: var(--paper); }
+.counter button:disabled { opacity: .45; cursor: default; }
+.note-field { margin-top: 26px; }
+.note-field textarea {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  background: #ffffff30;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+}
+.note-field textarea:user-invalid { border-color: var(--lavender); }
 form .button { display: flex; margin: 40px auto 0; }
 #preview-note { margin: 20px auto 0; font-size: 1rem; text-align: center; text-wrap: balance; }
 footer { padding-block: 48px 20px; }
