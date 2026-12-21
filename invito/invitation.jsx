@@ -1,4 +1,4 @@
-import { StrictMode, useState } from 'react'
+import { StrictMode, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/cormorant-garamond/latin-400-italic.css'
 import { wedding, programme } from '../src/content.js'
@@ -81,12 +81,13 @@ function Directions() {
   )
 }
 
-function GuestCounter({ label, count, minimum, onChange }) {
+function GuestCounter({ name, label, count, minimum, onChange }) {
   return (
     <div className="counter" role="group" aria-label={label}>
       <span>{label}</span>
       <button type="button" aria-label={`Riduci il numero di ${label.toLowerCase()}`}
         disabled={count <= minimum} onClick={() => onChange(count - 1)}>−</button>
+      <input type="hidden" name={name} value={count} />
       <strong>{count}</strong>
       <button type="button" aria-label={`Aumenta il numero di ${label.toLowerCase()}`}
         onClick={() => onChange(count + 1)}>+</button>
@@ -106,9 +107,9 @@ function GroupDetails({ onEdit }) {
         <legend>In quanti sarete?</legend>
         <p className="hint">Includi anche te nel conteggio.</p>
         <div className="counters">
-          <GuestCounter label="Adulti" minimum={1} count={adults}
+          <GuestCounter name="adults" label="Adulti" minimum={1} count={adults}
             onChange={value => { setAdults(value); onEdit() }} />
-          <GuestCounter label="Bambini" minimum={0} count={children}
+          <GuestCounter name="children" label="Bambini" minimum={0} count={children}
             onChange={value => { setChildren(value); onEdit() }} />
         </div>
         <p className="total" role="status">Totale: {total} {total === 1 ? 'persona' : 'persone'}</p>
@@ -123,7 +124,7 @@ function GroupDetails({ onEdit }) {
           <div className="note-field">
             <label htmlFor="diet-details">Quali e per chi?</label>
             <p className="hint" id="diet-hint">Indica in un unico messaggio il nome di ciascuna persona e gli alimenti da evitare.</p>
-            <textarea id="diet-details" rows={3} required aria-describedby="diet-hint"
+            <textarea id="diet-details" name="diet-details" rows={3} maxLength={2000} required aria-describedby="diet-hint"
               onInput={event => {
                 const field = event.currentTarget
                 field.setCustomValidity(field.value.trim() ? '' : 'Indica le esigenze alimentari del gruppo.')
@@ -135,38 +136,99 @@ function GroupDetails({ onEdit }) {
   )
 }
 
-function ResponsePreview() {
-  const [attending, setAttending] = useState(false)
-  const [checked, setChecked] = useState(false)
+const live = import.meta.env.MODE === 'wedding' && !window.location.pathname.startsWith('/preview/')
+const endpoint = import.meta.env.VITE_RSVP_URL
+if (live && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) {
+  throw new Error('Missing or invalid VITE_RSVP_URL')
+}
 
-  function checkResponse(event) {
-    event.preventDefault()
-    setChecked(true)
+function ResponseForm() {
+  const [attending, setAttending] = useState(false)
+  const [response, setResponse] = useState(null)
+
+  const [delivery, setDelivery] = useState('idle')
+  const requestId = useRef(null)
+
+  function clearResponse() {
+    setResponse(null)
+    setDelivery('idle')
+    requestId.current = null
   }
+
+  async function checkResponse(event) {
+    event.preventDefault()
+    const fields = Object.fromEntries(new FormData(event.currentTarget))
+    if (!live) {
+      setResponse(fields)
+      return
+    }
+    if (delivery === 'sending' || delivery === 'saved') return
+
+    setDelivery('sending')
+    try {
+      requestId.current ??= crypto.randomUUID()
+      const result = await fetch(endpoint, {
+        method: 'POST',
+        credentials: 'omit',
+        body: new URLSearchParams({ ...fields, requestId: requestId.current }),
+        signal: AbortSignal.timeout(30000),
+      })
+      const receipt = await result.json()
+      if (!result.ok || !receipt.saved || receipt.requestId !== requestId.current) {
+        setDelivery('error')
+        return
+      }
+      setDelivery('saved')
+    } catch {
+      setDelivery('error')
+    }
+  }
+
+  const locked = delivery === 'sending' || delivery === 'saved'
 
   return (
     <section id="rsvp" className="ornament">
       <h2>Sarai con noi?</h2>
       <p className="subtitle">Conferma la tua partecipazione</p>
-      <form onSubmit={checkResponse} onChange={() => setChecked(false)} aria-describedby="preview-note">
-        <label htmlFor="guest">Nome e cognome</label>
-        <input id="guest" type="text" autoComplete="off" required pattern=".*\S.*" title="Inserisci il tuo nome e cognome" />
-        <fieldset>
-          <legend>Parteciperai?</legend>
-          <div className="choices">
-            <label><input type="radio" name="attending" value="yes" required onChange={() => setAttending(true)} /> Sì, ci sarò</label>
-            <label><input type="radio" name="attending" value="no" onChange={() => setAttending(false)} /> Non potrò esserci</label>
+      <form onSubmit={checkResponse} onChange={clearResponse} aria-describedby="preview-note">
+        <fieldset className="response-fields" disabled={locked}>
+          <label htmlFor="guest">Nome e cognome</label>
+          <input id="guest" name="guest" type="text" maxLength={150} autoComplete="off" required pattern=".*\S.*" title="Inserisci il tuo nome e cognome" />
+          <fieldset>
+            <legend>Parteciperai?</legend>
+            <div className="choices">
+              <label><input type="radio" name="attending" value="yes" required onChange={() => setAttending(true)} /> Sì, ci sarò</label>
+              <label><input type="radio" name="attending" value="no" onChange={() => setAttending(false)} /> Non potrò esserci</label>
+            </div>
+          </fieldset>
+          {attending && <GroupDetails onEdit={clearResponse} />}
+          <div className="note-field">
+            <label htmlFor="message">Un messaggio per gli sposi (facoltativo)</label>
+            <textarea id="message" name="message" rows={3} maxLength={2000} />
           </div>
+          <button className="button" type="submit">Conferma</button>
         </fieldset>
-        {attending && <GroupDetails onEdit={() => setChecked(false)} />}
-        <div className="note-field">
-          <label htmlFor="message">Un messaggio per gli sposi (facoltativo)</label>
-          <textarea id="message" rows={3} />
+        <div role="status">
+          {response && (
+            <div className="response-summary">
+              <h3>La tua risposta</h3>
+              <p>{response.guest} · {response.attending === 'yes' ? 'Sì, ci sarò' : 'Non potrò esserci'}</p>
+              {response.attending === 'yes' && (
+                <>
+                  <p>Adulti: {response.adults} · Bambini: {response.children}</p>
+                  <p>Esigenze alimentari: {response['diet-details'] || 'Nessuna'}</p>
+                </>
+              )}
+              {response.message.trim() && <p>Messaggio per gli sposi: {response.message}</p>}
+            </div>
+          )}
+          <p id="preview-note">
+            {!live && 'Anteprima del modulo. Le risposte non vengono inviate né salvate.'}
+            {delivery === 'sending' && 'Stiamo salvando la tua risposta…'}
+            {delivery === 'saved' && 'Grazie di cuore! Abbiamo ricevuto la tua risposta.'}
+            {delivery === 'error' && 'Non possiamo confermare il salvataggio. Riprova senza modificare i dati.'}
+          </p>
         </div>
-        <button className="button" type="submit">Verifica la risposta</button>
-        <p id="preview-note" role="status">{checked
-          ? 'Campi compilati. Nessuna risposta è stata inviata o salvata.'
-          : 'Anteprima del modulo. Le risposte non vengono inviate né salvate.'}</p>
       </form>
     </section>
   )
@@ -180,7 +242,7 @@ function WeddingPage() {
       <main>
         <Programme />
         <Directions />
-        <ResponsePreview />
+        <ResponseForm />
       </main>
       <footer>
         <p className="subtitle">Non vediamo l’ora di festeggiare<br />insieme a voi.</p>
