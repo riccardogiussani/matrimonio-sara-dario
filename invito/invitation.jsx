@@ -136,7 +136,8 @@ function GroupDetails({ onEdit }) {
   )
 }
 
-const live = import.meta.env.MODE === 'wedding' && !window.location.pathname.startsWith('/preview/')
+const testing = import.meta.env.MODE === 'preview'
+const live = testing || (import.meta.env.MODE === 'wedding' && !window.location.pathname.startsWith('/preview/'))
 const endpoint = import.meta.env.VITE_RSVP_URL
 if (live && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) {
   throw new Error('Missing or invalid VITE_RSVP_URL')
@@ -178,6 +179,7 @@ function ResponseForm() {
         setDelivery('error')
         return
       }
+      if (testing) setResponse(fields)
       setDelivery('saved')
     } catch {
       setDelivery('error')
@@ -190,7 +192,14 @@ function ResponseForm() {
     <section id="rsvp" className="ornament">
       <h2>Sarai con noi?</h2>
       <p className="subtitle">Conferma la tua partecipazione</p>
-      <form onSubmit={checkResponse} onChange={clearResponse} aria-describedby="preview-note">
+      {testing && (
+        <p id="test-notice">
+          Modulo di prova. Le risposte vengono salvate in un foglio Google di test.
+          Usa solo dati inventati, anche per le allergie. La prova non conferma la partecipazione.
+        </p>
+      )}
+      <form onSubmit={checkResponse} onChange={clearResponse}
+        aria-describedby={testing ? 'test-notice preview-note' : 'preview-note'}>
         <fieldset className="response-fields" disabled={locked}>
           <label htmlFor="guest">Nome e cognome</label>
           <input id="guest" name="guest" type="text" maxLength={150} autoComplete="off" required pattern=".*\S.*" title="Inserisci il tuo nome e cognome" />
@@ -225,7 +234,7 @@ function ResponseForm() {
           <p id="preview-note">
             {!live && 'Anteprima del modulo. Le risposte non vengono inviate né salvate.'}
             {delivery === 'sending' && 'Stiamo salvando la tua risposta…'}
-            {delivery === 'saved' && 'Grazie di cuore! Abbiamo ricevuto la tua risposta.'}
+            {delivery === 'saved' && (testing ? 'Risposta di prova salvata.' : 'Grazie di cuore! Abbiamo ricevuto la tua risposta.')}
             {delivery === 'error' && 'Non possiamo confermare il salvataggio. Riprova senza modificare i dati.'}
           </p>
         </div>

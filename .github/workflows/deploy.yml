@@ -34,7 +34,7 @@ jobs:
         run: npm run build
       - name: Build invitation preview
         run: |
-          npm run build -- invito --config vite.config.js --outDir ../dist/preview
+          npm run build -- invito --mode preview --config vite.config.js --outDir ../dist/preview
           cp invito/assets/OFL.txt dist/preview/GildaDisplay-LICENSE.txt
           cp node_modules/@fontsource/cormorant-garamond/LICENSE dist/preview/CormorantGaramond-LICENSE.txt
       - name: Configure Pages

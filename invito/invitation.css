@@ -218,3 +218,4 @@ footer a { margin-top: 22px; }
   .choices { flex-direction: column; }
 }
 .response-fields { margin: 0; }
+#test-notice { max-width: 530px; margin: 24px auto 0; font-size: 1rem; text-wrap: pretty; color: var(--lavender); }
