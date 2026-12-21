@@ -17,7 +17,7 @@ createRoot(document.getElementById('root')).render(
         <h1 className="couple">
           <span>Sara</span><span className="couple-amp">&amp;</span><span>Dario</span>
         </h1>
-        <p className="hero-invitation">Presto troverete qui tutti i dettagli<br />del nostro matrimonio.</p>
+        <p className="hero-invitation">Presto troverete qui tutti i dettagli<br />del nostro matrimonio e potrete<br />confermare la vostra partecipazione.</p>
       </div>
     </main>
   </React.StrictMode>,
