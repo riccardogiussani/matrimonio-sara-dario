@@ -37,8 +37,8 @@ function doPost(event) {
   if (event.contentLength > 65536 || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(requestId)
       || !guest || guest.length > 150 || message.length > 2000 || dietary.length > 2000
       || !['yes', 'no'].includes(input.attending)
-      || (present && (!Number.isSafeInteger(adults) || adults < 1
-        || !input.children || !Number.isSafeInteger(children) || children < 0
+      || (present && (!Number.isSafeInteger(adults) || adults < 1 || adults > 9
+        || !input.children || !Number.isSafeInteger(children) || children < 0 || children > 9
         || !['yes', 'no'].includes(input.diet) || (input.diet === 'yes' && !dietary)))) {
     return reply({ saved: false })
   }

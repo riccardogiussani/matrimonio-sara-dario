@@ -30,13 +30,11 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Build
-        run: npm run build
-      - name: Build invitation preview
+      - name: Build wedding site
         run: |
-          npm run build -- invito --mode preview --config vite.config.js --outDir ../dist/preview
-          cp invito/assets/OFL.txt dist/preview/GildaDisplay-LICENSE.txt
-          cp node_modules/@fontsource/cormorant-garamond/LICENSE dist/preview/CormorantGaramond-LICENSE.txt
+          npm run build
+          cp src/assets/OFL.txt dist/GildaDisplay-LICENSE.txt
+          cp node_modules/@fontsource/cormorant-garamond/LICENSE dist/CormorantGaramond-LICENSE.txt
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload website
