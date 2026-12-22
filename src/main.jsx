@@ -58,16 +58,16 @@ function Directions() {
         <div>
           <h2>{wedding.venue}</h2>
           <img className="facade" src={building} alt="Facciata dell’Arsenale della Pace" />
-          <address><a href={wedding.venueMap}>{wedding.address} · Torino</a></address>
+          <address><a href={wedding.venueMap} target="_blank" rel="noopener noreferrer">{wedding.address} · Torino</a></address>
           <p>Qui celebreremo la S. Messa e festeggeremo insieme.</p>
         </div>
         <div className="copy">
           <h3>Dove si costruivano armi,<br />oggi si costruisce pace.</h3>
           <p>Il 2 agosto 1983 l’ex arsenale militare di Torino viene affidato ai giovani del Sermig. Migliaia di volontari lo trasformano in una casa aperta a chi è in difficoltà.</p>
           <div className="story-links">
-            <a href={wedding.historyUrl}>La storia del Sermig</a>
+            <a href={wedding.historyUrl} target="_blank" rel="noopener noreferrer">La storia del Sermig</a>
             <span aria-hidden="true">·</span>
-            <a href={wedding.videoUrl} aria-label="Video sulla storia del Sermig">Video</a>
+            <a href={wedding.videoUrl} target="_blank" rel="noopener noreferrer" aria-label="Video sulla storia del Sermig">Video</a>
           </div>
         </div>
       </section>
@@ -85,7 +85,7 @@ function Directions() {
         </div>
         <div className="copy">
           <p>Per voi sarà riservato il parcheggio di una scuola accanto al Sermig. La mappa indica il punto esatto da raggiungere in auto.</p>
-          <a className="button" href={wedding.parkingMap}>Apri la mappa del parcheggio</a>
+          <a className="button" href={wedding.parkingMap} target="_blank" rel="noopener noreferrer">Apri la mappa del parcheggio</a>
           <p className="market-note">Il sabato a Borgo Dora c’è il Balon, lo storico mercato delle pulci di Torino. Nelle vie intorno al Sermig potreste trovare più traffico e più gente del solito ma il parcheggio non sarà un problema.</p>
         </div>
       </section>
