@@ -148,7 +148,7 @@ function GroupDetails({ onEdit }) {
     <>
       <fieldset>
         <legend>In quanti sarete?</legend>
-        <p className="hint">Includi anche te nel conteggio. Massimo 9 adulti e 9 bambini.</p>
+        <p className="hint">Includi anche te nel conteggio.</p>
         <div className="counters">
           <GuestCounter name="adults" label="Adulti" minimum={1} count={adults}
             onChange={value => { setAdults(value); onEdit() }} />
