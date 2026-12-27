@@ -138,7 +138,11 @@ address { font-size: 1.5625rem; margin-bottom: 24px; }
   height: 100%;
   object-fit: cover;
   opacity: .16;
-  mask-image: linear-gradient(transparent, black 10% 90%, transparent);
+  mask-image: 
+    linear-gradient(to bottom, transparent, black 5% 95%, transparent),
+    linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+  mask-composite: intersect;
+;
 }
 .letter p, #dono p, #contatti p { max-width: 42rem; margin: 24px auto 0; text-wrap: pretty; }
 .letter p:not(.subtitle) { text-align: left; line-height: 1.65; }

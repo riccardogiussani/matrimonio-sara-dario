@@ -274,7 +274,7 @@ function ResponseForm() {
         </div>
       </form>
       <p className="overnight">
-        Per chi desidera fermarsi una notte a Torino, il Sermig ci ha messo a disposizione alcuni posti letto nella sua ospiteria. Se vi interessa, <a href="#contatti">contattateci</a> per conoscere la disponibilità.
+        Per chi desidera fermarsi una notte a Torino, il Sermig può mettere a disposizione alcuni posti letto nella sua ospiteria. Se interessati, <a href="#contatti">contattateci</a> per conoscere la disponibilità.
       </p>
     </section>
   )
