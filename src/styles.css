@@ -198,6 +198,7 @@ fieldset { border: 0; margin-top: 38px; min-width: 0; }
 form .button { display: flex; margin: 40px auto 0; }
 .response-summary { margin-top: 28px; padding-block: 20px; border-block: 1px solid var(--rule); overflow-wrap: anywhere; }
 .response-summary p { margin-top: 10px; white-space: pre-line; }
+.overnight { max-width: 36rem; margin: 40px auto 0; text-wrap: pretty; }
 #response-note { margin: 20px auto 0; font-size: 1rem; text-align: center; text-wrap: balance; }
 footer { padding-block: 48px 20px; }
 footer .subtitle { max-width: 32rem; margin-inline: auto; text-wrap: balance; }

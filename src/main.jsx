@@ -158,7 +158,7 @@ function GroupDetails({ onEdit }) {
         <p className="total" role="status">Totale: {total} {total === 1 ? 'persona' : 'persone'}</p>
       </fieldset>
       <fieldset>
-        <legend>Ci sono allergie, intolleranze o esigenze alimentari?</legend>
+        <legend>Ci sono allergie o intolleranze?</legend>
         <div className="choices">
           <label><input type="radio" name="diet" value="no" required onChange={() => setHasDietaryNeeds(false)} /> No</label>
           <label><input type="radio" name="diet" value="yes" onChange={() => setHasDietaryNeeds(true)} /> Sì</label>
@@ -232,7 +232,7 @@ function ResponseForm() {
   return (
     <section id="rsvp" className="ornament">
       <h2>Sarai con noi?</h2>
-      <p className="subtitle">Conferma la tua partecipazione</p>
+      <p className="subtitle">Conferma la tua partecipazione entro il 31 Marzo 2027</p>
       <form onSubmit={checkResponse} onChange={clearResponse} aria-describedby="response-note">
         <fieldset className="response-fields" disabled={locked}>
           <label htmlFor="guest">Nome e cognome</label>
@@ -273,6 +273,9 @@ function ResponseForm() {
           </p>
         </div>
       </form>
+      <p className="overnight">
+        Per chi desidera fermarsi una notte a Torino, il Sermig ci ha messo a disposizione alcuni posti letto nella sua ospiteria. Se vi interessa, <a href="#contatti">contattateci</a> per conoscere la disponibilità.
+      </p>
     </section>
   )
 }
